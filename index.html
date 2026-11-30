@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ピアノ7ステップ道場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one column. step rail on top, lesson card, then the drill card with the keyboard docked under the question */
+  --bg:#e9ecf1; --surface:#ffffff; --ink:#15181d; --muted:#59616e; --line:#d3d8e0;
+  --accent:#a3221b; --accent-ink:#ffffff; --accent-soft:#f5dfdc;
+  --good:#1c7448; --good-soft:#dbeee3; --bad:#94440a; --bad-soft:#f7e6d4;
+  --brass:#8a6410;
+  /* the keyboard keeps its own colours in both themes */
+  --ivory:#fbfaf4; --ivory-edge:#b9b6aa; --ebony:#17181b; --key-ink:#33363c;
+  --key-sel:#f2b632; --key-sel-b:#b9820c; --key-ok:#86d3a9; --key-ok-b:#2c9965; --key-no:#f0a98c; --key-no-b:#b5551f;
+  --display:'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif;
+  --body:'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f1115; --surface:#191c22; --ink:#eceef2; --muted:#a2a9b5; --line:#2e333c;
+    --accent:#ff7468; --accent-ink:#1a0806; --accent-soft:#3a1c19;
+    --good:#6fd3a0; --good-soft:#15301f; --bad:#f0a569; --bad-soft:#36230f;
+    --brass:#d9b25a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1115; --surface:#191c22; --ink:#eceef2; --muted:#a2a9b5; --line:#2e333c;
+  --accent:#ff7468; --accent-ink:#1a0806; --accent-soft:#3a1c19;
+  --good:#6fd3a0; --good-soft:#15301f; --bad:#f0a569; --bad-soft:#36230f;
+  --brass:#d9b25a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+b{font-weight:700}
+
+.top{padding:28px 0 14px}
+h1{font-family:var(--display);font-weight:700;font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:.02em;text-wrap:balance}
+.lede{margin:0 0 16px;color:var(--muted);font-size:15px}
+.overall{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brass);border-radius:3px;transition:width .3s}
+
+.steps{display:flex;gap:8px;overflow-x:auto;padding-top:6px;padding-bottom:14px;scrollbar-width:thin}
+.step{flex:0 0 auto;display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:center;text-align:left;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.step .num{grid-row:span 2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:16px;border:1.5px solid var(--line)}
+.step .nm{font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap}
+.step .st{font-size:11px;color:var(--muted);line-height:1.3;font-variant-numeric:tabular-nums}
+.step[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.step[aria-current="true"] .num{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.step.done .num{border-color:var(--brass);color:var(--brass)}
+.step.done[aria-current="true"] .num{color:var(--accent-ink)}
+.step.done .st{color:var(--brass);font-weight:700}
+
+main{display:flex;flex-direction:column;gap:14px;padding-bottom:40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 16px}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700}
+h2{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.35;margin:2px 0 8px;text-wrap:balance}
+.lesson p{margin:0 0 8px;font-size:15px}
+.lesson ul{margin:0;padding-left:1.2em;font-size:14.5px;display:flex;flex-direction:column;gap:4px}
+.lesson li::marker{color:var(--accent)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:13.5px;font-weight:500}
+.chip[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chip.passed::after{content:" 合格";color:var(--brass);font-weight:700}
+.chip.passed[aria-selected="true"]::after{color:inherit}
+.qhead{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);min-height:20px}
+.pips{display:flex;gap:5px}
+.pips i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line)}
+.pips i.on{background:var(--brass);border-color:var(--brass)}
+.prompt{font-size:19px;line-height:1.5;margin:8px 0 10px;font-weight:500;text-wrap:balance}
+.prompt b{color:var(--accent)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tools:empty{display:none}
+.btn{padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-size:14.5px;font-weight:700}
+.btn.small{padding:6px 12px;font-size:13.5px;font-weight:500}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.hint{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--brass);background:var(--bg);font-size:14px;border-radius:0 8px 8px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.opts:empty{display:none}
+.opts.long{grid-template-columns:1fr}
+.opt{padding:11px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);font-size:15px;font-weight:500;text-align:center}
+.opts.long .opt{text-align:left}
+.opt.ok{border-color:var(--good);background:var(--good-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+
+.kbwrap{overflow-x:auto;background:var(--ebony);border-top:5px solid #9c1f1a;border-radius:6px 6px 10px 10px;padding:0 8px 10px}
+.kb{position:relative;display:flex;height:164px;min-width:560px}
+.kb button{border:0;margin:0;padding:0;font-family:var(--body);display:flex;align-items:flex-end;justify-content:center;text-align:center}
+.wk{flex:1 1 0;background:var(--ivory);border:1px solid var(--ivory-edge);border-top:0;border-radius:0 0 6px 6px;color:var(--key-ink);font-size:14px;font-weight:700;padding-bottom:9px}
+.bk{position:absolute;top:0;width:calc(100% / 14 * .62);height:61%;transform:translateX(-50%);z-index:2;background:var(--ebony);border:1px solid #000;border-top:0;border-radius:0 0 4px 4px;color:#c9ccd3;font-size:9.5px;line-height:1.25;padding-bottom:6px;box-shadow:inset 0 -5px 0 #2b2d33}
+.kb.nolabel button span{visibility:hidden}
+.wk.show{box-shadow:inset 0 -8px 0 var(--key-sel)}
+.bk.show{box-shadow:inset 0 -8px 0 var(--key-sel)}
+.wk.sel{background:var(--key-sel)}
+.bk.sel{background:var(--key-sel-b);color:#fff}
+.wk.ok{background:var(--key-ok)}
+.bk.ok{background:var(--key-ok-b);color:#fff}
+.wk.no{background:var(--key-no)}
+.bk.no{background:var(--key-no-b);color:#fff}
+.kb button:focus-visible{outline-offset:-4px}
+.kbnote{margin:8px 0 0;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.fb{margin-top:12px;padding:10px 12px;border-radius:9px;font-size:14.5px;border:1.5px solid var(--good);background:var(--good-soft)}
+.fb.miss{border-color:var(--bad);background:var(--bad-soft)}
+.fb strong{display:block;font-size:15.5px}
+.fb .pass{display:block;margin-top:4px;color:var(--brass);font-weight:700}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions:empty{display:none}
+
+.foot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);padding:0 2px}
+.foot label{display:flex;gap:8px;align-items:center;color:var(--ink)}
+.foot input{width:18px;height:18px;accent-color:var(--accent)}
+.foot p{margin:0;flex-basis:100%}
+@media (min-width:640px){.kb{height:190px}h1{font-size:36px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>ピアノ7ステップ道場</h1>
+  <p class="lede">鍵盤をタップして音を出しながら、音程からコード進行、耳コピまでを順番に身につける練習帳です。</p>
+  <div class="overall"><div class="bar"><i id="ovbar"></i></div><span id="ovtxt"></span></div>
+</div></header>
+<nav class="steps wrap" id="steps" aria-label="ステップ"></nav>
+<main class="wrap">
+  <section class="card lesson" aria-labelledby="lsTitle">
+    <p class="eyebrow" id="lsNum"></p>
+    <h2 id="lsTitle"></h2>
+    <p id="lsLead"></p>
+    <ul id="lsPts"></ul>
+  </section>
+  <section class="card drill" aria-label="ドリル">
+    <div class="chips" id="chips" role="tablist" aria-label="ドリルの種類"></div>
+    <div class="qhead"><span class="pips" id="pips" aria-hidden="true"></span><span id="passTxt"></span></div>
+    <p class="prompt" id="prompt" aria-live="polite"></p>
+    <div class="tools" id="tools"></div>
+    <p class="hint" id="hint" hidden></p>
+    <div class="opts" id="opts"></div>
+    <div class="kbwrap"><div class="kb" id="kb" role="group" aria-label="鍵盤 2オクターブ"></div></div>
+    <p class="kbnote" id="kbnote"></p>
+    <div class="fb" id="fb" hidden aria-live="polite"></div>
+    <div class="actions" id="actions"></div>
+  </section>
+  <div class="foot">
+    <label for="labels"><input type="checkbox" id="labels" checked> 鍵盤に音名を表示する</label>
+    <button class="btn small" id="reset" type="button">記録を消す</button>
+    <p>5問続けて正解するとそのドリルは合格です。進み具合はこのブラウザに保存されます。</p>
+  </div>
+</main>
+<script>
+//CORE-START
+const L='CDEFGAB', NAT=[0,2,4,5,7,9,11];
+const SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const FL=['','D♭','','E♭','','','G♭','','A♭','','B♭',''];
+const R=n=>{const li=L.indexOf(n[0]),a=n.slice(1);return{n,li,pc:(NAT[li]+(a==='♯'?1:a==='♭'?-1:0)+12)%12}};
+const MAJ=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'].map(R);
+const MIN=['A','E','B','F♯','C♯','G♯','D♯','B♭','F','C','G','D'].map(R);
+const sp=(r,semi,step)=>{const li=(r.li+step)%7,pc=(r.pc+semi)%12,d=(pc-NAT[li]+18)%12-6;return{n:L[li]+(d>0?'♯'.repeat(d):'♭'.repeat(-d)),li,pc}};
+const MAJS=[0,2,4,5,7,9,11], MINS=[0,2,3,5,7,8,10];
+const scale=(r,ints)=>ints.map((s,i)=>sp(r,s,i));
+const CH={
+  '':{nm:'メジャー',f:'4 + 3',t:[[4,2],[7,4]]},
+  'm':{nm:'マイナー',f:'3 + 4',t:[[3,2],[7,4]]},
+  'dim':{nm:'ディミニッシュ',f:'3 + 3',t:[[3,2],[6,4]]},
+  'aug':{nm:'オーグメント',f:'4 + 4',t:[[4,2],[8,4]]},
+  'sus4':{nm:'sus4',f:'5 + 2',t:[[5,3],[7,4]]},
+  'sus2':{nm:'sus2',f:'2 + 5',t:[[2,1],[7,4]]},
+  'maj7':{nm:'メジャーセブンス',f:'4 + 3 + 4',t:[[4,2],[7,4],[11,6]]},
+  '7':{nm:'セブンス',f:'4 + 3 + 3',t:[[4,2],[7,4],[10,6]]},
+  'm7':{nm:'マイナーセブンス',f:'3 + 4 + 3',t:[[3,2],[7,4],[10,6]]},
+  'm7♭5':{nm:'マイナーセブンフラットファイブ',f:'3 + 3 + 4',t:[[3,2],[6,4],[10,6]]}
+};
+const chord=(r,q)=>[r,...CH[q].t.map(([s,st])=>sp(r,s,st))];
+const cm=(r,q)=>{const b=60+r.pc;return[b,...CH[q].t.map(x=>b+x[0])]};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mc=(c,pool,n=4)=>{const o=shuf([...new Set(pool)].filter(x=>x!==c)).slice(0,n-1);const opts=shuf([c,...o]);return{opts,ans:opts.indexOf(c)}};
+const names=a=>a.map(x=>x.n).join('・');
+const ROM=['I','ii','iii','IV','V','vi','vii°'], DQ=['','m','m','','','m','dim'];
+const diat=(k,d)=>{const r=scale(k,MAJS)[d];return{r,q:DQ[d],n:r.n+DQ[d]}};
+const PR=[[0,3,4,0],[0,4,5,3],[5,3,0,4],[0,5,3,4],[3,4,2,5],[1,4,0]];
+const roman=p=>p.map(d=>ROM[d]).join(' – ');
+const prog=(k,p)=>p.map(d=>diat(k,d).n).join(' → ');
+const pm=(k,p)=>p.map(d=>{const c=diat(k,d);return[48+c.r.pc,...cm(c.r,c.q)]});
+const MODES=[[0,'アイオニアン','ふつうのメジャーと同じ響き'],[1,'ドリアン','少し明るいマイナーの響き'],[4,'ミクソリディアン','ブルースやロック風のメジャー'],[5,'エオリアン','ふつうのマイナーと同じ響き']];
+
+const scaleQ=(roots,ints,label,hint)=>()=>{const r=rnd(roots),s=scale(r,ints),b=60+r.pc;return{type:'seq',prompt:`<b>${r.n}${label}スケール</b>を下から順に8音タップ`,hint,midis:[...ints.map(x=>b+x),b+12],explain:`${names(s)}・${r.n} の順です。`}};
+const chordQ=qs=>()=>{const r=rnd(MAJ),q=rnd(qs),t=chord(r,q);return{type:'set',prompt:`<b>${r.n}${q}</b>${q===''?'(メジャー)':''} の音をすべて選ぶ`,hint:`${CH[q].nm}はルートから半音 ${CH[q].f}。黒鍵も1つと数えます。`,pcs:t.map(x=>x.pc),midis:cm(r,q),explain:`${r.n}${q} は ${names(t)}。`}};
+
+const STEPS=[
+ {short:'鍵盤と音程',title:'鍵盤の地図と音程',lead:'黒鍵2つ組のすぐ左の白鍵がC(ド)。この目印だけで鍵盤のどこにいても迷いません。',
+  pts:['半音はすぐ隣の鍵盤まで(黒鍵も数える)。全音は半音2つ分。','E–F と B–C は間に黒鍵がないので、白鍵どうしでも半音。','♯は半音上、♭は半音下。同じ黒鍵に2つの名前がある(C♯ = D♭)。','度数は出発の音を1と数える。C→E は3度、C→G は5度。'],
+  drills:[
+   {name:'鍵盤を当てる',gen:()=>{const n=rnd(['C','C♯','D♭','D','D♯','E♭','E','F','F♯','G♭','G','G♯','A♭','A','A♯','B♭','B']),r=R(n);return{type:'tap',hideLabels:true,prompt:`<b>${n}</b> の鍵盤をタップ`,hint:'黒鍵2つ組のすぐ左がC、3つ組のすぐ左がF。♯は半音上、♭は半音下。',pcs:[r.pc],midis:[60+r.pc,72+r.pc],explain:`${n} は緑の鍵盤です。`}}},
+   {name:'半音を数える',gen:()=>{const a=Math.floor(Math.random()*12),k=1+Math.floor(Math.random()*7),m=[60+a,60+a+k];return{type:'choice',show:m,midis:m,prompt:`<b>${SH[a]}</b> から上の <b>${SH[(a+k)%12]}</b> まで、半音いくつ?`,hint:'出発の鍵盤を0として、黒鍵も1つずつ数えます。',...mc(String(k),['1','2','3','4','5','6','7','8','9'].filter(x=>Math.abs(x-k)<=3)),explain:`半音${k}つ。出発の鍵盤は0、黒鍵も数えます。`}}},
+   {name:'度数を数える',gen:()=>{const li=Math.floor(Math.random()*7),n=2+Math.floor(Math.random()*6),t=L[(li+n-1)%7];return{type:'choice',prompt:`<b>${L[li]}</b> から数えて <b>${n}度</b>上の音は?`,hint:'出発の音を「1」と数えて、音名を順に進みます。',...mc(t,L.split('')),explain:`${L[li]} を1として数えると、${n}番目は ${t}。`}}}
+  ]},
+ {short:'スケール',title:'メジャー/マイナースケールを12キーで組み立てる',lead:'スケールは1つの公式で、どの音から始めても作れます。黒鍵は公式を守った結果として出てきます。',
+  pts:['メジャー: 全・全・半・全・全・全・半','ナチュラルマイナー: 全・半・全・全・半・全・全','メジャースケールの6番目から弾くと、同じ音でできたマイナー(平行調)になる。','音名のA〜Gは1回ずつ使う。だからGメジャーの7番目はF♯と呼ぶ。'],
+  drills:[
+   {name:'メジャースケール',gen:scaleQ(MAJ,MAJS,'メジャー','全・全・半・全・全・全・半 の順に進みます。')},
+   {name:'マイナースケール',gen:scaleQ(MIN,MINS,'マイナー','全・半・全・全・半・全・全。メジャースケールの6番目から始めても同じです。')},
+   {name:'平行調',gen:()=>{const r=rnd(MAJ),a=scale(r,MAJS)[5].n+'マイナー';return{type:'choice',prompt:`<b>${r.n}メジャー</b>と同じ音でできたマイナー(平行調)は?`,hint:'メジャースケールの6番目の音から始めます。',...mc(a,MIN.map(x=>x.n+'マイナー')),explain:`${r.n}メジャーの6番目の音が ${scale(r,MAJS)[5].n} なので、${a}。`}}}
+  ]},
+ {short:'コード',title:'公式からコードを作る',lead:'コードは「ルートから半音いくつ」で作れます。メジャーは 4 + 3、マイナーは 3 + 4。',
+  pts:['dim は 3 + 3、aug は 4 + 4、sus4 は 5 + 2、sus2 は 2 + 5。','セブンスは三和音の上にもう1音。maj7 は +4、7 と m7 は +3。','「7」だけならルートの全音下、「maj7」はルートの半音下の音が加わる。','半音は出発の鍵盤が0。度数だけが1から数える。'],
+  drills:[
+   {name:'メジャー/マイナー',gen:chordQ(['','m'])},
+   {name:'dim・aug・sus',gen:chordQ(['dim','aug','sus4','sus2'])},
+   {name:'セブンス',gen:chordQ(['maj7','7','m7','m7♭5'])}
+  ]},
+ {short:'転回形',title:'転回形',lead:'コードの音の上下を入れ替えると、手をほとんど動かさずに次のコードへ移れます。',
+  pts:['基本形 C E G、第1転回形 E G C、第2転回形 G C E。','一番下の音を1オクターブ上へ移すと、次の形になる。','2つのコードに共通する音は動かさず、残りを一番近い鍵盤へ。','左手はルートを1音。右手がどの形でもコードの響きが保たれる。'],
+  drills:[
+   {name:'転回形を押さえる',gen:()=>{const r=rnd(MAJ),q=rnd(['','m']),inv=rnd([1,2]),t=chord(r,q),o=[...t.slice(inv),...t.slice(0,inv)];let m=60+o[0].pc;const ms=[m];for(let i=1;i<o.length;i++){let x=60+o[i].pc;while(x<=m)x+=12;ms.push(x);m=x}return{type:'set',low:o[0].pc,prompt:`<b>${r.n}${q}</b> の<b>第${inv}転回形</b>を押さえる`,hint:`${r.n}${q} の音は ${names(t)}。一番下を ${o[0].n} にして、1オクターブ以内に並べます。`,pcs:t.map(x=>x.pc),midis:ms,explain:`下から ${names(o)}。`}}},
+   {name:'近い形を選ぶ',gen:()=>{const k=rnd(MAJ),pair=rnd([[3,2],[4,1],[5,1]]),I=chord(k,''),c=diat(k,pair[0]),t=chord(c.r,c.q),f=i=>names([...t.slice(i),...t.slice(0,i)]),opts=[`基本形(${f(0)})`,`第1転回形(${f(1)})`,`第2転回形(${f(2)})`];return{type:'choice',long:true,prompt:`<b>${k.n}</b>(${names(I)})から <b>${c.n}</b> へ。手の動きが一番小さい形は?`,hint:'2つのコードに共通する音を探し、その指は動かしません。',opts,ans:pair[1],explain:`共通の音を残して残りを隣へ動かすと、${opts[pair[1]]} になります。`}}}
+  ]},
+ {short:'度数と5度圏',title:'度数とローマ数字、5度圏',lead:'スケールの何番目の音から作ったコードかを、ローマ数字で呼びます。大文字がメジャー、小文字がマイナー。',
+  pts:['メジャーキーでは I・IV・V がメジャー、ii・iii・vi がマイナー、vii が dim。','まずは I・IV・V・vi の4つ。Cのキーなら C・F・G・Am。','5度圏は右回りに5度ずつ上がり、♯が1つずつ増える。左回りは♭が増える。','5度圏では I の右隣が V、左隣が IV。'],
+  drills:[
+   {name:'番号からコード',gen:()=>{const k=rnd(MAJ),d=rnd([0,3,4,5,3,4,5,1,2]),a=diat(k,d).n;return{type:'choice',prompt:`<b>${k.n}</b> のキーで <b>${ROM[d]}</b> のコードは?`,hint:`${k.n}メジャースケールは ${names(scale(k,MAJS))}。2・3・6番目がマイナーです。`,...mc(a,[0,1,2,3,4,5].map(i=>diat(k,i).n)),explain:`${k.n}メジャースケールの${d+1}番目の音は ${diat(k,d).r.n}。コードは ${a}。`}}},
+   {name:'コードから番号',gen:()=>{const k=rnd(MAJ),d=rnd([0,1,2,3,4,5]),a=diat(k,d).n;return{type:'choice',prompt:`<b>${k.n}</b> のキーで <b>${a}</b> は何番?`,hint:`${k.n}メジャースケールは ${names(scale(k,MAJS))}。`,...mc(ROM[d],ROM.slice(0,6)),explain:`${diat(k,d).r.n} は ${k.n}メジャースケールの${d+1}番目なので ${ROM[d]}。`}}},
+   {name:'5度圏',gen:()=>{const i=Math.floor(Math.random()*12),dir=rnd([1,-1]),a=MAJ[(i+dir+12)%12].n;return{type:'choice',prompt:`5度圏で <b>${MAJ[i].n}</b> の${dir>0?'右隣(5度上)':'左隣(5度下)'}は?`,hint:dir>0?'スケールの5番目の音が右隣のキーです。':'スケールの4番目の音が左隣のキーです。',...mc(a,MAJ.map(x=>x.n)),explain:`${MAJ[i].n} の${dir>0?'5度上':'5度下'}は ${a}。${MAJ[i].n} のキーの ${dir>0?'V':'IV'} にあたります。`}}}
+  ]},
+ {short:'進行と移調',title:'定番コード進行と移調',lead:'進行を番号で覚えておけば、同じ進行をどのキーにもそのまま移せます。',
+  pts:['I – IV – V – I は基本、I – V – vi – IV はポップスの定番。','IV – V – iii – vi はJ-POPで多い王道進行、ii – V – I はジャズの基本。','移調は3手順。番号に直す、新しいキーのスケールを書く、番号をコードに戻す。','小文字の番号(ii・iii・vi)は移調してもマイナーのまま。'],
+  drills:[
+   {name:'進行をキーに当てはめる',gen:()=>{const p=rnd(PR),ks=shuf(MAJ).slice(0,4),k=ks[0],a=prog(k,p),opts=shuf(ks.map(x=>prog(x,p)));return{type:'choice',long:true,prompt:`<b>${roman(p)}</b> を <b>${k.n}</b> のキーで弾くと?`,hint:`${k.n}メジャースケールは ${names(scale(k,MAJS))}。`,opts,ans:opts.indexOf(a),audio:{kind:'chords',data:pm(k,p)},explain:`${k.n} のキーでは ${a}。答えたあとに進行が鳴ります。`}}},
+   {name:'移調する',gen:()=>{const p=rnd(PR),ks=shuf(MAJ).slice(0,5),a=ks[0],b=ks[1],ans=prog(b,p),opts=shuf(ks.slice(1).map(x=>prog(x,p)));return{type:'choice',long:true,prompt:`<b>${prog(a,p)}</b>(${a.n} のキー)を <b>${b.n}</b> のキーへ移調すると?`,hint:`番号に直すと ${roman(p)}。${b.n}メジャースケールは ${names(scale(b,MAJS))}。`,opts,ans:opts.indexOf(ans),audio:{kind:'chords',data:pm(b,p)},explain:`番号は ${roman(p)}。${b.n} のキーに戻すと ${ans}。`}}}
+  ]},
+ {short:'耳と応用',title:'耳コピ、伴奏、アドリブ、作曲',lead:'ここからは応用です。耳で当てる練習と、アドリブの入口になるペンタトニックを身につけます。',
+  pts:['耳コピはメロディより先に、キーとベース音を取る。','ペンタトニックはメジャースケールから4番目と7番目を抜いた5音。','モードはメジャースケールを別の音から始めたもの。2番目からがドリアン、5番目からがミクソリディアン。','作曲はまず8小節。定番進行を2回繰り返し、最後をキーのルートで終える。'],
+  drills:[
+   {name:'音を聴き当てる',gen:()=>{const o=[2,4,5,7,9,11],i=Math.floor(Math.random()*6);return{type:'choice',auto:true,prompt:'ド(C)に続いて鳴る2つ目の音は?',hint:'鍵盤を弾いて音を比べてもかまいません。',opts:['D','E','F','G','A','B'],ans:i,audio:{kind:'notes',gap:.75,data:[60,60+o[i]]},midis:[60,60+o[i]],explain:`C のあとの音は ${'DEFGAB'[i]}。Cから数えて${i+2}度です。`}}},
+   {name:'明るい/暗いを聴き分ける',gen:()=>{const pc=Math.floor(Math.random()*12),i=rnd([0,1]),q=['','m'][i],m=[60+pc,60+pc+(i?3:4),60+pc+7];return{type:'choice',auto:true,prompt:'鳴っているコードはどちら?',hint:'真ん中の音が半音低いとマイナー。暗く聞こえます。',opts:['メジャー(明るい)','マイナー(暗い)'],ans:i,audio:{kind:'chords',data:[m]},midis:m,explain:`${SH[pc]}${q} でした。真ん中の音はルートから半音${i?3:4}つ。`}}},
+   {name:'ペンタトニック',gen:()=>{const r=rnd(MAJ),s=scale(r,MAJS),t=[0,1,2,4,5].map(i=>s[i]),b=60+r.pc;return{type:'set',prompt:`<b>${r.n}メジャーペンタトニック</b>の5音をすべて選ぶ`,hint:`${r.n}メジャースケール(${names(s)})から4番目と7番目を抜きます。`,pcs:t.map(x=>x.pc),midis:[0,2,4,7,9].map(x=>b+x),explain:`${names(t)} の5音です。`}}},
+   {name:'モード',gen:()=>{const k=rnd(MAJ.slice(0,5).concat(MAJ.slice(9))),i=Math.floor(Math.random()*4),md=MODES[i],d=md[0],s=scale(k,MAJS),b=60+k.pc;return{type:'choice',prompt:`${k.n}メジャースケールの音を、${d+1}番目の <b>${s[d].n}</b> から弾くと何というモード?`,hint:'1番目からアイオニアン、2番目からドリアン、5番目からミクソリディアン、6番目からエオリアン。',opts:MODES.map(x=>x[1]),ans:i,audio:{kind:'notes',gap:.32,data:[0,1,2,3,4,5,6,7].map(j=>b+MAJS[(d+j)%7]+12*Math.floor((d+j)/7))},explain:`${s[d].n}${md[1]}。${md[2]}です。`}}}
+  ]}
+];
+const checkSet=(q,arr)=>{const a=[...arr].sort((x,y)=>x-y);if(a.length!==q.pcs.length)return false;const want=new Set(q.pcs);if(new Set(a.map(m=>m%12)).size!==want.size||!a.every(m=>want.has(m%12)))return false;if(q.low!=null)return a[0]%12===q.low&&a[a.length-1]-a[0]<12;return true};
+//CORE-END
+
+const KEY='piano-7step-dojo-v1', GOAL=5;
+const $=id=>document.getElementById(id);
+let store={p:{},step:0,drill:{},labels:true};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'&&s.p)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+if(!(store.step>=0&&store.step<STEPS.length))store.step=0;
+const TOTAL=STEPS.reduce((n,s)=>n+s.drills.length,0);
+const did=()=>store.step+'-'+(store.drill[store.step]||0);
+const rec=id=>store.p[id]||(store.p[id]={s:0,p:false});
+
+/* audio */
+let ac=null;
+function ctx(){try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C()}if(ac.state==='suspended')ac.resume().catch(()=>{});return ac}catch(e){return null}}
+function tone(m,t=0,dur=1.2,vol=.22){const a=ctx();if(!a)return;try{const f=440*Math.pow(2,(m-69)/12),t0=a.currentTime+t+.02,g=a.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0008,t0+dur);const o=a.createOscillator();o.type='triangle';o.frequency.value=f;const o2=a.createOscillator();o2.type='sine';o2.frequency.value=f*2;const g2=a.createGain();g2.gain.value=.22;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(a.destination);o.start(t0);o2.start(t0);o.stop(t0+dur+.05);o2.stop(t0+dur+.05)}catch(e){}}
+function playAudio(a){if(!a)return;if(a.kind==='notes')a.data.forEach((m,i)=>tone(m,i*a.gap));else a.data.forEach((c,i)=>c.forEach(m=>tone(m,i*.95,1.3,.13)))}
+
+/* keyboard */
+(function(){const kb=$('kb');const whites=[];for(let o=0;o<2;o++)NAT.forEach(n=>whites.push(60+12*o+n));
+  whites.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.className='wk';b.dataset.m=m;b.setAttribute('aria-label',SH[m%12]);b.innerHTML='<span>'+SH[m%12]+'</span>';kb.appendChild(b)});
+  whites.forEach((m,i)=>{if(![0,1,3,4,5].includes(i%7))return;const pc=(m+1)%12,b=document.createElement('button');b.type='button';b.className='bk';b.dataset.m=m+1;b.style.left='calc(100% / 14 * '+(i+1)+')';b.setAttribute('aria-label',SH[pc]+' / '+FL[pc]);b.innerHTML='<span>'+SH[pc]+'<br>'+FL[pc]+'</span>';kb.appendChild(b)});
+  kb.addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)onKey(+b.dataset.m)});
+})();
+
+/* quiz state */
+let q=null,answered=false,sel=new Set(),done=new Set(),wrong=[],reveal=[],seqi=0,picked=-1;
+
+function paint(){
+  document.querySelectorAll('#kb button').forEach(b=>{const m=+b.dataset.m;
+    b.classList.toggle('sel',!answered&&sel.has(m));
+    b.classList.toggle('show',!answered&&!!q.show&&q.show.includes(m));
+    b.classList.toggle('ok',answered?reveal.includes(m):done.has(m));
+    b.classList.toggle('no',answered&&wrong.includes(m)&&!reveal.includes(m));});
+  $('kb').classList.toggle('nolabel',!answered&&(!!q.hideLabels||!store.labels));
+  const n=$('kbnote');
+  if(answered)n.textContent='緑が正解の鍵盤です。鍵盤は自由に弾けます。';
+  else if(q.type==='tap')n.textContent='鍵盤をタップして答えます。鍵盤は横にスクロールできます。';
+  else if(q.type==='seq')n.textContent=seqi+' / '+q.midis.length+' 音。どのオクターブで弾いてもかまいません。';
+  else if(q.type==='set')n.textContent=sel.size+' 音を選択中。もう一度タップすると解除できます。';
+  else n.textContent='鍵盤は自由に弾いて確かめられます。';
+}
+function mkBtn(txt,cls,fn){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=txt;b.addEventListener('click',fn);return b}
+function renderHead(){
+  const r=rec(did());const pips=$('pips');pips.innerHTML='';
+  for(let i=0;i<GOAL;i++){const el=document.createElement('i');if(i<Math.min(r.s,GOAL))el.className='on';pips.appendChild(el)}
+  $('passTxt').textContent=r.p?'合格済み。連続正解 '+r.s:'連続正解 '+Math.min(r.s,GOAL)+' / '+GOAL;
+}
+function renderQ(){
+  $('prompt').innerHTML=q.prompt;
+  const tools=$('tools');tools.innerHTML='';
+  if(q.audio&&q.auto)tools.appendChild(mkBtn('▶ もう一度聴く','btn small',()=>playAudio(q.audio)));
+  if(q.hint)tools.appendChild(mkBtn('ヒント','btn small',()=>{$('hint').hidden=!$('hint').hidden}));
+  $('hint').textContent=q.hint||'';$('hint').hidden=true;
+  const opts=$('opts');opts.innerHTML='';opts.classList.toggle('long',!!q.long);
+  if(q.type==='choice')q.opts.forEach((o,i)=>{const b=mkBtn(o,'opt',()=>{if(answered)return;picked=i;finish(i===q.ans)});
+    if(answered){b.disabled=true;if(i===q.ans)b.classList.add('ok');else if(i===picked)b.classList.add('no')}opts.appendChild(b)});
+  const fb=$('fb');
+  if(answered){fb.hidden=false}else{fb.hidden=true}
+  const act=$('actions');act.innerHTML='';
+  if(!answered&&q.type==='set'){const c=mkBtn('答え合わせ','btn primary',()=>{const ok=checkSet(q,sel);wrong=[...sel];finish(ok)});c.id='check';c.disabled=sel.size===0;act.appendChild(c)}
+  if(answered){const nx=mkBtn('次の問題','btn primary',()=>newQ(true));act.appendChild(nx);if(q.audio&&!q.auto)act.appendChild(mkBtn('▶ もう一度聴く','btn',()=>playAudio(q.audio)))}
+  renderHead();paint();
+}
+function newQ(sound){
+  const st=STEPS[store.step],d=st.drills[store.drill[store.step]||0];
+  q=d.gen();answered=false;sel=new Set();done=new Set();wrong=[];reveal=[];seqi=0;picked=-1;
+  renderQ();if(sound&&q.audio&&q.auto)playAudio(q.audio);
+}
+function finish(ok){
+  answered=true;const id=did(),r=rec(id),was=r.p;
+  r.s=ok?r.s+1:0;if(r.s>=GOAL)r.p=true;save();
+  reveal=(ok&&q.type==='set')?[...sel]:(ok&&q.type==='seq')?[...done]:(q.midis||[]);
+  if(ok)wrong=[];
+  const fb=$('fb');fb.className='fb'+(ok?'':' miss');
+  fb.innerHTML='<strong>'+(ok?'正解':'おしい')+'</strong>'+(q.explain||'')+(!was&&r.p?'<span class="pass">5問連続正解。このドリルは合格です。</span>':'');
+  renderQ();renderNav();renderChips();
+  if(q.audio&&!q.auto)playAudio(q.audio);
+}
+function onKey(m){
+  tone(m);if(!q||answered)return;
+  if(q.type==='tap'){wrong=[m];finish(m%12===q.pcs[0])}
+  else if(q.type==='seq'){if(m%12===q.midis[seqi]%12){done.add(m);seqi++;if(seqi===q.midis.length)finish(true);else paint()}else{wrong=[m];finish(false)}}
+  else if(q.type==='set'){if(sel.has(m))sel.delete(m);else sel.add(m);const c=$('check');if(c)c.disabled=sel.size===0;paint()}
+}
+
+/* navigation */
+function renderNav(){
+  const nav=$('steps');nav.innerHTML='';let all=0;
+  STEPS.forEach((s,i)=>{const n=s.drills.filter((_,j)=>(store.p[i+'-'+j]||{}).p).length;all+=n;
+    const b=document.createElement('button');b.type='button';b.className='step'+(n===s.drills.length?' done':'');
+    if(i===store.step)b.setAttribute('aria-current','true');
+    b.innerHTML='<span class="num">'+(i+1)+'</span><span class="nm">'+s.short+'</span><span class="st">'+(n===s.drills.length?'合格':'合格 '+n+' / '+s.drills.length)+'</span>';
+    b.addEventListener('click',()=>{store.step=i;save();renderAll(true)});nav.appendChild(b)});
+  $('ovbar').style.width=(all/TOTAL*100)+'%';$('ovtxt').textContent='合格したドリル '+all+' / '+TOTAL;
+}
+function renderChips(){
+  const st=STEPS[store.step],cur=store.drill[store.step]||0,box=$('chips');box.innerHTML='';
+  st.drills.forEach((d,j)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');
+    b.className='chip'+((store.p[store.step+'-'+j]||{}).p?' passed':'');b.setAttribute('aria-selected',j===cur?'true':'false');b.textContent=d.name;
+    b.addEventListener('click',()=>{store.drill[store.step]=j;save();renderChips();newQ(true)});box.appendChild(b)});
+}
+function renderLesson(){
+  const st=STEPS[store.step];$('lsNum').textContent='STEP '+(store.step+1)+' / '+STEPS.length;$('lsTitle').textContent=st.title;$('lsLead').textContent=st.lead;
+  const ul=$('lsPts');ul.innerHTML='';st.pts.forEach(p=>{const li=document.createElement('li');li.textContent=p;ul.appendChild(li)});
+}
+function renderAll(sound){renderNav();renderLesson();renderChips();newQ(sound);
+  const cur=document.querySelector('.step[aria-current="true"]');if(cur&&cur.scrollIntoView)try{cur.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}}
+
+$('labels').checked=store.labels!==false;
+$('labels').addEventListener('change',e=>{store.labels=e.target.checked;save();paint()});
+let armed=false,armT=0;
+$('reset').addEventListener('click',()=>{const b=$('reset');if(!armed){armed=true;b.textContent='本当に消す(もう一度押す)';clearTimeout(armT);armT=setTimeout(()=>{armed=false;b.textContent='記録を消す'},4000);return}
+  armed=false;clearTimeout(armT);b.textContent='記録を消す';store.p={};save();renderAll(false)});
+renderAll(false);
+</script>
+</body>
+</html>
